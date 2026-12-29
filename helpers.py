@@ -12,20 +12,20 @@ def validate_quiz(questions):
     good_questions = []
     problems = []
 
-    for cnt, i in enumerate(questions):
+    for i in questions:
         l = len(i["options"])
         if l != 4:
-            problems.append(f"Q{cnt + 1}: has {l} options (expected 4)")
+            problems.append(f"Q{i + 1}: has {l} options (expected 4)")
             continue
         elif i["correct_index"] not in range(0, 4):
-            problems.append(f"Q{cnt + 1}: correct_index {i['correct_index']} is out of range")
+            problems.append(f"Q{i + 1}: correct_index {i["correct_index"]} is out of range")
             continue
         else:
             uniq_op = set()
             for j in i["options"]:
                 uniq_op.add(j.lower().strip())
             if l != len(uniq_op):
-                problems.append(f"Q{cnt + 1}: duplicate options")
+                problems.append(f"Q{i + 1}: duplicate options")
             else:
                 good_questions.append(i)
 
@@ -55,4 +55,4 @@ def grade_quiz(questions, answers):
                     "is_correct": False
                 }
             )
-    return (score, results)
+        return (score, results)
