@@ -298,7 +298,144 @@ def show_flashcard_tab(client, count, language):
                     st.session_state.flipped = False
                     st.rerun()
 
-        
+# -------------------------------------------- show_quiz_tab() ----------------------------------------------
+def show_quiz_tab(client, count, language):
+    if not st.session_state.quiz:
+        if st.button("Generate Quiz", width= "stretch"):
+            # with st.spinner("Generating Quiz..."):
+            #     questions = gemini_client.make_quiz(
+            #         client,
+            #         st.session_state.notes, 
+            #         count, 
+            #         language,
+            #         st.session_state.log
+            #     )
+            questions = [
+                # Q1: Valid
+                {
+                    "question": "What does my_list[-1] return in Python?",
+                    "options": ["First item", "Last item", "An error", "Length"],
+                    "correct_index": 1,
+                    "explanation": "Negative indexes count from the end of the list."
+                },
+                # Q2: Invalid (duplicate options with case + trailing space)
+                {
+                    "question": "Which keyword defines a function in Python?",
+                    "options": ["def", "func", "Def ", "function"],
+                    "correct_index": 0,
+                    "explanation": "Python uses 'def' to define functions."
+                },
+                # Q3: Valid
+                {
+                    "question": "Which values are produced by list(range(0, 4))?",
+                    "options": ["[1, 2, 3, 4]", "[0, 1, 2, 3, 4]", "[0, 1, 2, 3]", "[0, 1, 2]"],
+                    "correct_index": 2,
+                    "explanation": "range(start, stop) includes start and stops before stop."
+                },
+                # Q4: Invalid (only 3 options)
+                {
+                    "question": "What is the output of 2 ** 3?",
+                    "options": ["6", "8", "9"],
+                    "correct_index": 1,
+                    "explanation": "** is the exponentiation operator, so 2^3 = 8."
+                },
+                # Q5: Valid
+                {
+                    "question": "Which Python data type is immutable?",
+                    "options": ["list", "dict", "set", "tuple"],
+                    "correct_index": 3,
+                    "explanation": "Tuples cannot be modified after creation."
+                },
+                # Q6: Invalid (5 options)
+                {
+                    "question": "Which keyword exits a loop immediately?",
+                    "options": ["stop", "break", "exit", "continue", "pass"],
+                    "correct_index": 1,
+                    "explanation": "break ends the current loop immediately."
+                },
+                # Q7: Valid
+                {
+                    "question": "Which data structure automatically removes duplicate values?",
+                    "options": ["set", "list", "tuple", "string"],
+                    "correct_index": 0,
+                    "explanation": "A set stores only unique elements."
+                },
+                # Q8: Invalid (correct_index too high)
+                {
+                    "question": "Which method removes leading and trailing spaces from a string?",
+                    "options": ["lower()", "split()", "trim()", "strip()"],
+                    "correct_index": 4,
+                    "explanation": "strip() removes whitespace from both ends of a string."
+                },
+                # Q9: Valid
+                {
+                    "question": "What does enumerate() give you on each loop iteration?",
+                    "options": [
+                        "Only the index",
+                        "Both the index and the item",
+                        "Only the last item",
+                        "A sorted copy of the list"
+                    ],
+                    "correct_index": 1,
+                    "explanation": "enumerate() yields (index, item) pairs."
+                },
+                # Q10: Invalid (negative correct_index)
+                {
+                    "question": "Which file lists packages for Streamlit Cloud to install?",
+                    "options": ["settings.py", "packages.json", "requirements.txt", "env.txt"],
+                    "correct_index": -1,
+                    "explanation": "Streamlit Cloud installs packages listed in requirements.txt."
+                },
+                # Q11: Valid
+                {
+                    "question": "What does st.radio(..., index=None) return if the user skips it?",
+                    "options": [
+                        "A ValueError",
+                        "The first option",
+                        "None",
+                        "An empty list"
+                    ],
+                    "correct_index": 2,
+                    "explanation": "With index=None, nothing is preselected, so it returns None."
+                }
+            ]
+            st.session_state.quiz, st.session_state.quiz_problems = helpers.validate_quiz(questions)
+            st.rerun()
+    else:
+        _, center_col, _ = st.columns([1, 2, 1])
+        with center_col:
+            if st.session_state.quiz_problems:
+                st.warning(f"Dropped {len(st.session_state.quiz_problems)} Questions")
+                with st.expander("See Details"):
+                    for prb in st.session_state.quiz_problems:
+                        st.write(f"- {prb}")
+
+            with st.form("Quiz"):
+                st.header("Quiz", text_alignment="center")
+                for i, q in enumerate(st.session_state.quiz, start=1):
+                    st.radio(
+                        f"**Q{i}. {q['question']}**",
+                        q["options"],
+                        index=None,
+                        key=f"q_{i}"
+                    )
+                if st.form_submit_button("Submit", width="stretch"):
+                    st.session_state.quiz_submitted = True
+                    st.rerun()
+            if st.button("Retake Quiz"):
+                st.session_state.quiz_submitted = False
+                for i in range(1, len(st.session_state.quiz) + 1):
+                    st.session_state.pop(f"q_{i}")
+                    st.rerun()
+            if st.session_state.quiz_submitted:
+                ans = []
+                for i in range(1, len(st.session_state.quiz) + 1):
+                    ans.append(st.session_state.get(f"q_{i}"))
+                score, results = helpers.grade_quiz(questions, ans)
+                
+
+
+    
 # ===================================================== Main =================================================
 st.set_page_config(page_title = "LectureLab", page_icon = "🎓", layout = "wide")  # Setting Page Configuration
 
@@ -313,65 +450,123 @@ with st.sidebar:
     if st.button("New video", width= "stretch"):
         reset_state()
 
-if st.session_state.notes is None: 
-    show_input_screen(client, level, language)
-else:
-    notes = st.session_state.notes
-    col1, col2 = st.columns(2)
+# if st.session_state.notes is None: 
+#     show_input_screen(client, level, language)
+# else:
+#     notes = st.session_state.notes
+#     col1, col2 = st.columns(2)
 
-    with col1:
-        st.video(st.session_state.link)
+#     with col1:
+#         st.video(st.session_state.link)
 
-    with col2:
-        st.markdown(
-        f"""
-        <style>
-        @keyframes titleShimmer {{
-            0% {{ background-position: 0% 50%; }}
-            50% {{ background-position: 100% 50%; }}
-            100% {{ background-position: 0% 50%; }}
-        }}
-        @keyframes titleSlideIn {{
-            0% {{ opacity: 0; transform: translateY(10px); }}
-            100% {{ opacity: 1; transform: translateY(0); }}
-        }}
-        .lecture-title {{
-            font-size: 2.25rem;
-            font-weight: 800;
-            line-height: 1.25;
-            margin-bottom: 0.65rem;
-            background: linear-gradient(90deg, #F8FAFC, #818CF8, #38BDF8, #C084FC, #F8FAFC);
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: titleShimmer 5s ease infinite, titleSlideIn 0.6s ease-out both;
-        }}
-        .lecture-divider {{
-            height: 2px;
-            width: 100%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #6366F1, #38BDF8, transparent);
-            margin: 0.5rem 0 1rem 0;
-            animation: titleSlideIn 0.8s ease-out both;
-        }}
-        </style>
-        <div class="lecture-title">{notes["title"]}</div>
-        <div class="lecture-divider"></div>
-        """,
-        unsafe_allow_html=True,
-        text_alignment= "center"
-        )
-        st.markdown("**<span style='font-size:1.25rem;'>***Summary***</span>**", unsafe_allow_html=True)
-        with st.container(border=True):
-            st.write(notes["summary"])
+#     with col2:
+#         st.markdown(
+#         f"""
+#         <style>
+#         @keyframes titleShimmer {{
+#             0% {{ background-position: 0% 50%; }}
+#             50% {{ background-position: 100% 50%; }}
+#             100% {{ background-position: 0% 50%; }}
+#         }}
+#         @keyframes titleSlideIn {{
+#             0% {{ opacity: 0; transform: translateY(10px); }}
+#             100% {{ opacity: 1; transform: translateY(0); }}
+#         }}
+#         .lecture-title {{
+#             font-size: 2.25rem;
+#             font-weight: 800;
+#             line-height: 1.25;
+#             margin-bottom: 0.65rem;
+#             background: linear-gradient(90deg, #F8FAFC, #818CF8, #38BDF8, #C084FC, #F8FAFC);
+#             background-size: 300% 300%;
+#             -webkit-background-clip: text;
+#             -webkit-text-fill-color: transparent;
+#             animation: titleShimmer 5s ease infinite, titleSlideIn 0.6s ease-out both;
+#         }}
+#         .lecture-divider {{
+#             height: 2px;
+#             width: 100%;
+#             border-radius: 999px;
+#             background: linear-gradient(90deg, #6366F1, #38BDF8, transparent);
+#             margin: 0.5rem 0 1rem 0;
+#             animation: titleSlideIn 0.8s ease-out both;
+#         }}
+#         </style>
+#         <div class="lecture-title">{notes["title"]}</div>
+#         <div class="lecture-divider"></div>
+#         """,
+#         unsafe_allow_html=True,
+#         text_alignment= "center"
+#         )
+#         st.markdown("**<span style='font-size:1.25rem;'>***Summary***</span>**", unsafe_allow_html=True)
+#         with st.container(border=True):
+#             st.write(notes["summary"])
 
-    st.divider()
+#     st.divider()
 
-    tab1, tab2, tab3 = st.tabs(["Flashcards", "Quiz", "Usage"])
-    with tab1:
-          show_flashcard_tab(client, flashcard_count, language)
-    with tab2:
-        pass
-    with tab3:
-        pass
+#     tab1, tab2, tab3 = st.tabs(["Flashcards", "Quiz", "Usage"])
+#     with tab1:
+#         show_flashcard_tab(client, flashcard_count, language)
+#     with tab2:
+#         show_quiz_tab(client, quiz_count, language)
+#     with tab3:
+#         pass
 
+
+
+# ---------------------------------tttttttttttttttttttttttttttttttttttttttttttestingttttttttttttttttttttttttttttttttttttttttttttttttttttt
+
+notes = st.session_state.notes
+col1, col2 = st.columns(2)
+with col1:
+    st.video("https://youtu.be/PqFkSKU30t0?si=ICC5PwRlxss3ZBf5")
+with col2:
+    st.markdown(
+    f"""
+<style>
+@keyframes titleShimmer {{
+    0% {{ background-position: 0% 50%; }}
+    50% {{ background-position: 100% 50%; }}
+    100% {{ background-position: 0% 50%; }}
+}}
+@keyframes titleSlideIn {{
+    0% {{ opacity: 0; transform: translateY(10px); }}
+    100% {{ opacity: 1; transform: translateY(0); }}
+}}
+.lecture-title {{
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 0.65rem;
+    background: linear-gradient(90deg, #F8FAFC, #818CF8, #38BDF8, #C084FC, #F8FAFC);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: titleShimmer 5s ease infinite, titleSlideIn 0.6s ease-out both;
+}}
+.lecture-divider {{
+    height: 2px;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6366F1, #38BDF8, transparent);
+    margin: 0.5rem 0 1rem 0;
+    animation: titleSlideIn 0.8s ease-out both;
+}}
+</style>
+<div class="lecture-title">"Testing"</div>
+<div class="lecture-divider"></div>
+""",
+    unsafe_allow_html=True,
+    text_alignment= "center"
+    )
+    st.markdown("**<span style='font-size:1.25rem;'>***Summary***</span>**", unsafe_allow_html=True)
+    with st.container(border=True):
+        st.write("Testing for quiz")
+st.divider()
+tab1, tab2, tab3 = st.tabs(["Flashcards", "Quiz", "Usage"])
+with tab1:
+    show_flashcard_tab(client, flashcard_count, language)
+with tab2:
+    show_quiz_tab(client, quiz_count, language)
+with tab3:
+    pass
