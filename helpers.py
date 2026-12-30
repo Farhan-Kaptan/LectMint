@@ -56,3 +56,23 @@ def grade_quiz(questions, answers):
                 }
             )
     return (score, results)
+
+# -------------------------------- friendly_error() -----------------------------------
+def friendly_error(error):
+    text = str(error).lower()
+    if any(word in text for word in ["429", "quota", "resource_exhausted"]):
+        return "Too many requests. Wait a minute and try again."
+    if any(word in text for word in ["private", "unlisted", "permission", "not found", "400"]):
+        return "Couldn't read this video. Make sure it's a public YouTube video."
+    return "Something went wrong: " + str(error)
+
+# -------------------------------- summarize_log() -----------------------------------
+def summarize_log(log):
+    if(len(log) == 0):
+        return (0, 0, 0)
+    total_tokens = 0
+    total_seconds = 0
+    for i in log:
+        total_seconds += i["seconds"]
+        total_tokens += (i["input_tokens"] + i["output_tokens"])
+    return (len(log), total_tokens, round(total_seconds, 1))

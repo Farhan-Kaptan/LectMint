@@ -243,27 +243,35 @@ def show_input_screen(client, level, language):
 
         st.session_state.link = "https://www.youtube.com/watch?v=" + vid_id
         with st.spinner("Watching the Video..."):
-            st.session_state.notes = gemini_client.extract_notes(
-                client,
-                st.session_state.link,
-                level,
-                language,
-                st.session_state.log
-             )
-        st.rerun()
+            try:
+                st.session_state.notes = gemini_client.extract_notes(
+                    client,
+                    st.session_state.link,
+                    level,
+                    language,
+                    st.session_state.log
+                 )
+                st.rerun()
+            except Exception as e:
+                st.error(helpers.friendly_error(e))
+                st.session_state.link = None
+        
 
 # -------------------------------------- show_flashcard_tab() ------------------------------------
 def show_flashcard_tab(client, count, language):
     if not st.session_state.cards:
         if st.button("Generate Flashcards", width="stretch"):
             with st.spinner("Generating flashcards..."):
-                st.session_state.cards = gemini_client.make_flashcards(
-                    client, 
-                    st.session_state.notes, 
-                    count,
-                    language,
-                    st.session_state.log)
-            st.rerun()
+                try:
+                    st.session_state.cards = gemini_client.make_flashcards(
+                        client, 
+                        st.session_state.notes, 
+                        count,
+                        language,
+                        st.session_state.log)
+                    st.rerun()
+                except Exception as e:
+                    st.error(helpers.friendly_error(e))
     else:
         cards = st.session_state.cards
         idx = st.session_state.card_pos % len(cards)
@@ -303,15 +311,18 @@ def show_quiz_tab(client, count, language):
     if not st.session_state.quiz:
         if st.button("Generate Quiz", width= "stretch"):
             with st.spinner("Generating Quiz..."):
-                questions = gemini_client.make_quiz(
-                    client,
-                    st.session_state.notes, 
-                    count, 
-                    language,
-                    st.session_state.log
-                )
-            st.session_state.quiz, st.session_state.quiz_problems = helpers.validate_quiz(questions)
-            st.rerun()
+                try:
+                    questions = gemini_client.make_quiz(
+                        client,
+                        st.session_state.notes, 
+                        count, 
+                        language,
+                        st.session_state.log
+                    )
+                    st.session_state.quiz, st.session_state.quiz_problems = helpers.validate_quiz(questions)
+                    st.rerun()
+                except Exception as e:
+                    st.error(helpers.friendly_error(e))
     else:
         _, center_col, _ = st.columns([1, 2, 1])
         with center_col:
@@ -369,11 +380,23 @@ def show_quiz_tab(client, count, language):
                     st.session_state.pop(f"q_{i}", None)
                 st.rerun()
 
-            
+# -------------------------------------------- show_quiz_tab() ----------------------------------------------
+def show_usage_tab():
+    totals = helpers.summarize_log(st.session_state.log)
+    _, col, _ = st.columns([1, 5, 1])
+    with col:
+        with st.card("Usage", elevated=True):
+            left, mid, right = st.columns(3)
+            left.metric("API calls", totals[0])
+            mid.metric("Total tokens", totals[1])
+            right.metric("Total time(s)", totals[2])
+            if not len(st.session_state.log):
+                st.markdown("NO API calls yet")
+                return
+            st.dataframe(st.session_state.log)
 
 
 
-    
 # ===================================================== Main =================================================
 st.set_page_config(page_title = "LectureLab", page_icon = "🎓", layout = "wide")  # Setting Page Configuration
 
@@ -448,7 +471,7 @@ else:
     with tab2:
         show_quiz_tab(client, quiz_count, language)
     with tab3:
-        pass
+        show_usage_tab()
 
 
 
