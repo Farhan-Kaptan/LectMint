@@ -242,7 +242,7 @@ def show_input_screen(client, level, language):
             st.stop()
 
         st.session_state.link = "https://www.youtube.com/watch?v=" + vid_id
-        with st.spinner("Watching the lecture..."):
+        with st.spinner("Watching the Video..."):
             st.session_state.notes = gemini_client.extract_notes(
                 client,
                 st.session_state.link,
@@ -271,7 +271,7 @@ def show_flashcard_tab(client, count, language):
 
         _, center_col, _ = st.columns([1, 2, 1])
         with center_col:
-            with st.container(border=True):
+            with st.card("Summary", elevated=True):
                 st.header(f"Card {idx + 1} of {len(cards)}", text_alignment="center")
                 if st.session_state.flipped:
                     st.markdown("***ANSWER***")
@@ -298,7 +298,82 @@ def show_flashcard_tab(client, count, language):
                     st.session_state.flipped = False
                     st.rerun()
 
-        
+# -------------------------------------------- show_quiz_tab() ----------------------------------------------
+def show_quiz_tab(client, count, language):
+    if not st.session_state.quiz:
+        if st.button("Generate Quiz", width= "stretch"):
+            with st.spinner("Generating Quiz..."):
+                questions = gemini_client.make_quiz(
+                    client,
+                    st.session_state.notes, 
+                    count, 
+                    language,
+                    st.session_state.log
+                )
+            st.session_state.quiz, st.session_state.quiz_problems = helpers.validate_quiz(questions)
+            st.rerun()
+    else:
+        _, center_col, _ = st.columns([1, 2, 1])
+        with center_col:
+            if st.session_state.quiz_problems:
+                st.warning(f"Dropped {len(st.session_state.quiz_problems)} Questions")
+                with st.expander("See Details"):
+                    for prb in st.session_state.quiz_problems:
+                        st.write(f"- {prb}")
+
+            with st.form("Quiz", clear_on_submit=True):
+                st.header("Quiz", text_alignment="center")
+                for i, q in enumerate(st.session_state.quiz, start=1):
+                    st.radio(
+                        f"**Q{i}. {q['question']}**",
+                        q["options"],
+                        index=None,
+                        key=f"q_{i}"
+                    )
+                if st.form_submit_button("Submit", width="stretch"):
+                    st.session_state.quiz_submitted = True
+                    st.rerun()
+
+        _, center_col, _ = st.columns([1, 4, 1])
+        with center_col:
+            if st.session_state.quiz_submitted:
+                ans = []
+                for i in range(1, len(st.session_state.quiz) + 1):
+                    ans.append(st.session_state.get(f"q_{i}"))
+                score, results = helpers.grade_quiz(st.session_state.quiz, ans)
+                no_of_q = len(st.session_state.quiz)
+                percent = (score * 100) / no_of_q
+                with st.card("Summary", elevated=True):
+                    left, right = st.columns(2)
+                    left.metric("Percentage",f"{percent:.2f}%")
+                    # Printing score 
+                    right.metric("Score", score, f"out of {no_of_q}")
+                    # Showing explanation
+                    for i, result in enumerate(results, start=1):
+                        st.divider()
+                        if result["is_correct"]:
+                            st.markdown(f"Q{i}. :green-badge[CORRECT] - {result["chosen"]}")
+                            st.markdown(f"**Explanation**: {st.session_state.quiz[i - 1]["explanation"]}")
+                        elif result["chosen"] == None:
+                            st.markdown(f"Q{i}. **SKIPPED** ")
+                            st.markdown(f"**CORRECT ANSWER** - {result["correct"]}")
+                            st.markdown(f"**Explanation**: {st.session_state.quiz[i - 1]["explanation"]}")
+                        else:
+                            st.markdown(f"Q{i}. :red-badge[INCORRECT] - {result["chosen"]}")
+                            st.markdown(f"**CORRECT ANSWER** - {result["correct"]}")
+                            st.markdown(f"**Explanation**: {st.session_state.quiz[i - 1]["explanation"]}")
+
+            if st.button("Retake Quiz"):
+                st.session_state.quiz_submitted = False
+                for i in range(1, len(st.session_state.quiz) + 1):
+                    st.session_state.pop(f"q_{i}", None)
+                st.rerun()
+
+            
+
+
+
+    
 # ===================================================== Main =================================================
 st.set_page_config(page_title = "LectureLab", page_icon = "🎓", layout = "wide")  # Setting Page Configuration
 
@@ -369,9 +444,67 @@ else:
 
     tab1, tab2, tab3 = st.tabs(["Flashcards", "Quiz", "Usage"])
     with tab1:
-          show_flashcard_tab(client, flashcard_count, language)
+        show_flashcard_tab(client, flashcard_count, language)
     with tab2:
-        pass
+        show_quiz_tab(client, quiz_count, language)
     with tab3:
         pass
 
+
+
+# ---------------------------------tttttttttttttttttttttttttttttttttttttttttttestingttttttttttttttttttttttttttttttttttttttttttttttttttttt
+
+# notes = st.session_state.notes
+# col1, col2 = st.columns(2)
+# with col1:
+#     st.video("https://youtu.be/PqFkSKU30t0?si=ICC5PwRlxss3ZBf5")
+# with col2:
+#     st.markdown(
+#     f"""
+# <style>
+# @keyframes titleShimmer {{
+#     0% {{ background-position: 0% 50%; }}
+#     50% {{ background-position: 100% 50%; }}
+#     100% {{ background-position: 0% 50%; }}
+# }}
+# @keyframes titleSlideIn {{
+#     0% {{ opacity: 0; transform: translateY(10px); }}
+#     100% {{ opacity: 1; transform: translateY(0); }}
+# }}
+# .lecture-title {{
+#     font-size: 2.25rem;
+#     font-weight: 800;
+#     line-height: 1.25;
+#     margin-bottom: 0.65rem;
+#     background: linear-gradient(90deg, #F8FAFC, #818CF8, #38BDF8, #C084FC, #F8FAFC);
+#     background-size: 300% 300%;
+#     -webkit-background-clip: text;
+#     -webkit-text-fill-color: transparent;
+#     animation: titleShimmer 5s ease infinite, titleSlideIn 0.6s ease-out both;
+# }}
+# .lecture-divider {{
+#     height: 2px;
+#     width: 100%;
+#     border-radius: 999px;
+#     background: linear-gradient(90deg, #6366F1, #38BDF8, transparent);
+#     margin: 0.5rem 0 1rem 0;
+#     animation: titleSlideIn 0.8s ease-out both;
+# }}
+# </style>
+# <div class="lecture-title">"Testing"</div>
+# <div class="lecture-divider"></div>
+# """,
+#     unsafe_allow_html=True,
+#     text_alignment= "center"
+#     )
+#     st.markdown("**<span style='font-size:1.25rem;'>***Summary***</span>**", unsafe_allow_html=True)
+#     with st.container(border=True):
+#         st.write("Testing for quiz")
+# st.divider()
+# tab1, tab2, tab3 = st.tabs(["Flashcards", "Quiz", "Usage"])
+# with tab1:
+#     show_flashcard_tab(client, flashcard_count, language)
+# with tab2:
+#     show_quiz_tab(client, quiz_count, language)
+# with tab3:
+#     pass
