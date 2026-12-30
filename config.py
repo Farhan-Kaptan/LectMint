@@ -92,7 +92,8 @@ QUIZ_SCHEMA = {
                     },
                     "correct_index":{"type": "integer"},
                     "explanation": {"type": "string"}
-                }
+                },
+                "required": ["question", "options", "correct_index", "explanation"]
             }
         }
     },
