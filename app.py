@@ -11,7 +11,8 @@ DEFAULT = {
     "quiz": None,
     "quiz_problems": [],
     "quiz_submitted": False,
-    "log": []
+    "log": [],
+    "video_time": 0
 }
 
 # -------------------------------------- init_state() ----------------------------------------
@@ -279,7 +280,7 @@ def show_flashcard_tab(client, count, language):
 
         _, center_col, _ = st.columns([1, 2, 1])
         with center_col:
-            with st.card("Summary", elevated=True):
+            with st.card("Flashcards", elevated=True):
                 st.header(f"Card {idx + 1} of {len(cards)}", text_alignment="center")
                 if st.session_state.flipped:
                     st.markdown("***ANSWER***")
@@ -354,7 +355,7 @@ def show_quiz_tab(client, count, language):
                 score, results = helpers.grade_quiz(st.session_state.quiz, ans)
                 no_of_q = len(st.session_state.quiz)
                 percent = (score * 100) / no_of_q
-                with st.card("Summary", elevated=True):
+                with st.card("Quiz Results", elevated=True):
                     left, right = st.columns(2)
                     left.metric("Percentage",f"{percent:.2f}%")
                     # Printing score 
@@ -373,12 +374,11 @@ def show_quiz_tab(client, count, language):
                             st.markdown(f"Q{i}. :red-badge[INCORRECT] - {result["chosen"]}")
                             st.markdown(f"**CORRECT ANSWER** - {result["correct"]}")
                             st.markdown(f"**Explanation**: {st.session_state.quiz[i - 1]["explanation"]}")
-
-            if st.button("Retake Quiz"):
-                st.session_state.quiz_submitted = False
-                for i in range(1, len(st.session_state.quiz) + 1):
-                    st.session_state.pop(f"q_{i}", None)
-                st.rerun()
+                if st.button("Retake Quiz"):
+                    st.session_state.quiz_submitted = False
+                    for i in range(1, len(st.session_state.quiz) + 1):
+                        st.session_state.pop(f"q_{i}", None)
+                    st.rerun()
 
 # -------------------------------------------- show_quiz_tab() ----------------------------------------------
 def show_usage_tab():
@@ -418,7 +418,7 @@ else:
     col1, col2 = st.columns(2)
 
     with col1:
-        st.video(st.session_state.link)
+        st.video(st.session_state.link, start_time = st.session_state.video_time)
 
     with col2:
         st.markdown(
@@ -463,7 +463,25 @@ else:
         with st.container(border=True):
             st.write(notes["summary"])
 
-    st.divider()
+    _, col, _ = st.columns([1, 5, 1])
+    with col:
+        with st.expander("See Chapters and Notes"):
+            st.subheader("Chapters", divider="red")
+            _, mid, _ = st.columns([1, 8, 1])
+            with mid:
+                for i, chapter in enumerate(st.session_state.notes["chapters"]):
+                    with st.card(f"{i + 1}. {chapter["heading"]}", elevated=True) as card:
+                        if card.header_extras.button(chapter["start"], icon="▶", key=f"jump_{i}"):
+                            st.session_state.video_time = helpers.timestamp_to_seconds(chapter["start"])
+                            st.rerun()
+                        for key_p in chapter["key_points"]:
+                            st.markdown(f"- {key_p}")
+            st.subheader("Key Terms", divider="red")
+            _, mid, _ = st.columns([1, 8, 1])
+            with mid:
+                for i, term in enumerate(st.session_state.notes["key_terms"]):
+                    with st.card(f"{i + 1}. {term["term"]}", elevated=True):
+                        st.markdown(term["definition"])
 
     tab1, tab2, tab3 = st.tabs(["Flashcards", "Quiz", "Usage"])
     with tab1:
@@ -472,62 +490,3 @@ else:
         show_quiz_tab(client, quiz_count, language)
     with tab3:
         show_usage_tab()
-
-
-
-# ---------------------------------tttttttttttttttttttttttttttttttttttttttttttestingttttttttttttttttttttttttttttttttttttttttttttttttttttt
-
-# notes = st.session_state.notes
-# col1, col2 = st.columns(2)
-# with col1:
-#     st.video("https://youtu.be/PqFkSKU30t0?si=ICC5PwRlxss3ZBf5")
-# with col2:
-#     st.markdown(
-#     f"""
-# <style>
-# @keyframes titleShimmer {{
-#     0% {{ background-position: 0% 50%; }}
-#     50% {{ background-position: 100% 50%; }}
-#     100% {{ background-position: 0% 50%; }}
-# }}
-# @keyframes titleSlideIn {{
-#     0% {{ opacity: 0; transform: translateY(10px); }}
-#     100% {{ opacity: 1; transform: translateY(0); }}
-# }}
-# .lecture-title {{
-#     font-size: 2.25rem;
-#     font-weight: 800;
-#     line-height: 1.25;
-#     margin-bottom: 0.65rem;
-#     background: linear-gradient(90deg, #F8FAFC, #818CF8, #38BDF8, #C084FC, #F8FAFC);
-#     background-size: 300% 300%;
-#     -webkit-background-clip: text;
-#     -webkit-text-fill-color: transparent;
-#     animation: titleShimmer 5s ease infinite, titleSlideIn 0.6s ease-out both;
-# }}
-# .lecture-divider {{
-#     height: 2px;
-#     width: 100%;
-#     border-radius: 999px;
-#     background: linear-gradient(90deg, #6366F1, #38BDF8, transparent);
-#     margin: 0.5rem 0 1rem 0;
-#     animation: titleSlideIn 0.8s ease-out both;
-# }}
-# </style>
-# <div class="lecture-title">"Testing"</div>
-# <div class="lecture-divider"></div>
-# """,
-#     unsafe_allow_html=True,
-#     text_alignment= "center"
-#     )
-#     st.markdown("**<span style='font-size:1.25rem;'>***Summary***</span>**", unsafe_allow_html=True)
-#     with st.container(border=True):
-#         st.write("Testing for quiz")
-# st.divider()
-# tab1, tab2, tab3 = st.tabs(["Flashcards", "Quiz", "Usage"])
-# with tab1:
-#     show_flashcard_tab(client, flashcard_count, language)
-# with tab2:
-#     show_quiz_tab(client, quiz_count, language)
-# with tab3:
-#     pass

@@ -76,3 +76,18 @@ def summarize_log(log):
         total_seconds += i["seconds"]
         total_tokens += (i["input_tokens"] + i["output_tokens"])
     return (len(log), total_tokens, round(total_seconds, 1))
+
+# ---------------------------------- timestamp_to_seconds() ------------------------------
+def timestamp_to_seconds(ts):
+    try:
+        ts = ts.strip()
+        ts = ts.split(":")
+        if len(ts) == 1:
+            return int(ts[0])
+        if len(ts) == 2:
+            return (int(ts[0]) * 60) + int(ts[1])
+        if len(ts) == 3:
+            return ((int(ts[0])) * 3600) + (int(ts[1]) * 60) + int(ts[2])
+        return 0
+    except:
+        return 0
