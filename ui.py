@@ -46,3 +46,15 @@ def render_lecture_header(title: str, level: str, language: str, chapter_count: 
         .replace("{{CHAPTERS}}", str(chapter_count))
     )
     st.markdown(markup, unsafe_allow_html=True)
+
+def render_flashcard(front: str, back: str, current: int, total: int) -> None:
+    front_html = html.escape(str(front)).replace("\n", "<br>")
+    back_html = html.escape(str(back)).replace("\n", "<br>")
+    markup = (
+        _read_asset("flashcard.html")
+        .replace("{{FRONT}}", front_html)
+        .replace("{{BACK}}", back_html)
+        .replace("{{CURRENT}}", str(current))
+        .replace("{{TOTAL}}", str(total))
+    )
+    components.html(markup, height=345, scrolling=False)

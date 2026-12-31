@@ -37,15 +37,16 @@
             } else if (e.key === "ArrowRight") {
                 clickButtonWithText("Next");
             } else if (e.code === "Space") {
-                const buttons = Array.from(parentDoc.querySelectorAll("button"));
-                const flipBtn = buttons.find(
-                    (btn) =>
-                        btn.offsetParent !== null &&
-                        (btn.innerText.includes("Flip Card") || btn.innerText.includes("Show Question"))
+                const hasFlashcards = Array.from(parentDoc.querySelectorAll("button")).some(
+                    (btn) => btn.offsetParent !== null && btn.innerText.includes("Previous")
                 );
-                if (flipBtn) {
+                if (hasFlashcards) {
                     e.preventDefault();
-                    flipBtn.click();
+                    parentDoc.querySelectorAll("iframe").forEach((frame) => {
+                        try {
+                            frame.contentWindow.postMessage({ type: "ll-flip-card" }, "*");
+                        } catch (err) {}
+                    });
                 }
             }
         };

@@ -4,7 +4,6 @@
 [data-testid="stAppDeployButton"],
 [data-testid="stToolbarActions"],
 [data-testid="stMainMenu"],
-
 #MainMenu {
     display: none !important;
 }
@@ -158,22 +157,6 @@ footer {
 .ll-hero {
     text-align: center;
     margin-bottom: 1.85rem;
-}
-.ll-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 4px 12px;
-    margin-bottom: 1rem;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    color: #A5B4FC;
-    background: rgba(99, 102, 241, 0.12);
-    border: 1px solid rgba(129, 140, 248, 0.28);
-    animation: fadeSlideUp 0.45s ease-out both;
 }
 .ll-title-row {
     display: flex;
@@ -348,7 +331,8 @@ footer {
     width: 100% !important;
 }
 [data-testid="stFormSubmitButton"] button,
-[data-testid="stButton"] button[kind="primary"] {
+[data-testid="stButton"] button[kind="primary"],
+[data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
     width: 100% !important;
     background: linear-gradient(90deg, #6366F1, #4F46E5, #38BDF8) !important;
     background-size: 200% auto !important;
@@ -363,13 +347,15 @@ footer {
     box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3) !important;
 }
 [data-testid="stFormSubmitButton"] button:hover,
-[data-testid="stButton"] button[kind="primary"]:hover {
+[data-testid="stButton"] button[kind="primary"]:hover,
+[data-testid="stButton"] button[data-testid="stBaseButton-primary"]:hover {
     background-position: right center !important;
     transform: translateY(-1px);
     box-shadow: 0 10px 24px rgba(99, 102, 241, 0.45) !important;
 }
 
-[data-testid="stButton"] button[kind="secondary"] {
+[data-testid="stButton"] button[kind="secondary"],
+[data-testid="stButton"] button[data-testid="stBaseButton-secondary"] {
     background: rgba(30, 41, 59, 0.65) !important;
     border: 1px solid rgba(148, 163, 184, 0.2) !important;
     color: var(--ll-text) !important;
@@ -377,7 +363,8 @@ footer {
     border-radius: var(--ll-radius-sm) !important;
     transition: all 0.2s ease !important;
 }
-[data-testid="stButton"] button[kind="secondary"]:hover {
+[data-testid="stButton"] button[kind="secondary"]:hover,
+[data-testid="stButton"] button[data-testid="stBaseButton-secondary"]:hover {
     background: rgba(51, 65, 85, 0.8) !important;
     border-color: rgba(129, 140, 248, 0.5) !important;
     color: #FFFFFF !important;
@@ -481,6 +468,7 @@ footer {
 /* =========================================================
    TABS
    ========================================================= */
+[data-testid="stTabs"] [role="tablist"],
 [data-baseweb="tab-list"] {
     gap: 8px !important;
     background: rgba(15, 23, 42, 0.65) !important;
@@ -489,40 +477,56 @@ footer {
     border: 1px solid var(--ll-border) !important;
     margin-bottom: 1.25rem !important;
 }
+[data-testid="stTabs"] button[role="tab"],
 [data-baseweb="tab"] {
     border-radius: 10px !important;
     padding: 0.5rem 1.25rem !important;
     font-weight: 600 !important;
     color: var(--ll-muted) !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
     transition: all 0.2s ease !important;
 }
+[data-testid="stTabs"] button[role="tab"]:hover,
 [data-baseweb="tab"]:hover {
     color: var(--ll-text) !important;
     background: rgba(51, 65, 85, 0.4) !important;
 }
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"],
 [data-baseweb="tab"][aria-selected="true"] {
     background: linear-gradient(90deg, rgba(99, 102, 241, 0.28), rgba(56, 189, 248, 0.2)) !important;
     color: #FFFFFF !important;
     border: 1px solid rgba(129, 140, 248, 0.4) !important;
 }
-[data-baseweb="tab-highlight"] {
+[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+[data-testid="stTabs"] [data-baseweb="tab-border"],
+[data-baseweb="tab-highlight"],
+[data-baseweb="tab-border"] {
     display: none !important;
 }
 
 /* =========================================================
    QUIZ RADIOS, METRICS & DATAFRAME
    ========================================================= */
-[data-testid="stRadio"] > div {
-    gap: 0.45rem !important;
+[data-testid="stRadio"] [data-testid="stWidgetLabel"] {
+    background: transparent !important;
+    border: none !important;
+    padding: 0.35rem 0 0.2rem 0 !important;
+    margin-top: 0.75rem !important;
 }
-[data-testid="stRadio"] label {
+[data-testid="stRadio"] [role="radiogroup"] {
+    gap: 0.45rem !important;
+    width: 100% !important;
+}
+[data-testid="stRadio"] [role="radiogroup"] label {
+    width: 100% !important;
     background: rgba(15, 23, 42, 0.55);
     border: 1px solid var(--ll-border);
     border-radius: var(--ll-radius-sm);
-    padding: 0.55rem 0.85rem !important;
+    padding: 0.6rem 0.9rem !important;
     transition: border-color 0.18s ease, background 0.18s ease;
 }
-[data-testid="stRadio"] label:hover {
+[data-testid="stRadio"] [role="radiogroup"] label:hover {
     border-color: rgba(129, 140, 248, 0.45);
     background: rgba(30, 41, 59, 0.65);
 }

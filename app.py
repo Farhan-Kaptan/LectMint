@@ -7,7 +7,6 @@ DEFAULT = {
     "notes": None,
     "cards": None,
     "card_pos": 0,
-    "flipped": False,
     "quiz": None,
     "quiz_problems": [],
     "quiz_submitted": False,
@@ -71,7 +70,7 @@ def show_input_screen(client, level, language):
 # -------------------------------------- show_flashcard_tab() ------------------------------------
 def show_flashcard_tab(client, count, language):
     if not st.session_state.cards:
-        if st.button("Generate Flashcards", width="stretch"):
+        if st.button("Generate Flashcards", width="stretch", type="primary"):
             with st.spinner("Generating flashcards..."):
                 try:
                     st.session_state.cards = gemini_client.make_flashcards(
@@ -88,39 +87,25 @@ def show_flashcard_tab(client, count, language):
         idx = st.session_state.card_pos % len(cards)
         box = cards[idx]
 
-        _, center_col, _ = st.columns([1, 2, 1])
+        _, center_col, _ = st.columns([1, 2.2, 1])
         with center_col:
-            with st.card("Flashcards", elevated=True):
-                st.header(f"Card {idx + 1} of {len(cards)}", text_alignment="center")
-                if st.session_state.flipped:
-                    st.markdown("***ANSWER***")
-                    st.text(box["back"])
-                else:
-                    st.markdown("***Question***")
-                    st.text(box["front"])
+            ui.render_flashcard(box["front"], box["back"], idx + 1, len(cards))
                     
-            c1, c2, c3 = st.columns(3)
+            c1, c2 = st.columns(2)
 
             with c1:
                 if st.button("⬅️Previous", width="stretch"):
                     st.session_state.card_pos -= 1
-                    st.session_state.flipped = False
                     st.rerun()
-            with c2:
-                label = "Show Question" if st.session_state.flipped else "Flip Card"
-                if st.button(f"🔄{label}", width="stretch"):
-                    st.session_state.flipped = not st.session_state.flipped
-                    st.rerun()
-            with c3: 
+            with c2: 
                 if st.button("Next➡️",width="stretch"):
                     st.session_state.card_pos += 1
-                    st.session_state.flipped = False
                     st.rerun()
 
 # -------------------------------------------- show_quiz_tab() ----------------------------------------------
 def show_quiz_tab(client, count, language):
     if not st.session_state.quiz:
-        if st.button("Generate Quiz", width= "stretch"):
+        if st.button("Generate Quiz", width= "stretch", type="primary"):
             with st.spinner("Generating Quiz..."):
                 try:
                     questions = gemini_client.make_quiz(
@@ -169,7 +154,7 @@ def show_quiz_tab(client, count, language):
                     left, right = st.columns(2)
                     left.metric("Percentage",f"{percent:.2f}%")
                     # Printing score 
-                    right.metric("Score", score, f"out of {no_of_q}")
+                    right.metric("Score", f"{score} / {no_of_q}")
                     # Showing explanation
                     for i, result in enumerate(results, start=1):
                         st.divider()
@@ -177,7 +162,7 @@ def show_quiz_tab(client, count, language):
                             st.markdown(f"Q{i}. :green-badge[CORRECT] - {result["chosen"]}")
                             st.markdown(f"**Explanation**: {st.session_state.quiz[i - 1]["explanation"]}")
                         elif result["chosen"] == None:
-                            st.markdown(f"Q{i}. **SKIPPED** ")
+                            st.markdown(f"Q{i}. :gray-badge[SKIPPED]")
                             st.markdown(f"**CORRECT ANSWER** - {result["correct"]}")
                             st.markdown(f"**Explanation**: {st.session_state.quiz[i - 1]["explanation"]}")
                         else:
@@ -247,7 +232,7 @@ else:
     _, col, _ = st.columns([1, 5, 1])
     with col:
         with st.expander("See Chapters and Notes"):
-            st.subheader("Chapters", divider="red")
+            st.subheader("Chapters", divider="blue")
             _, mid, _ = st.columns([1, 8, 1])
             with mid:
                 for i, chapter in enumerate(st.session_state.notes["chapters"]):
@@ -257,7 +242,7 @@ else:
                             st.rerun()
                         for key_p in chapter["key_points"]:
                             st.markdown(f"- {key_p}")
-            st.subheader("Key Terms", divider="red")
+            st.subheader("Key Terms", divider="violet")
             _, mid, _ = st.columns([1, 8, 1])
             with mid:
                 for i, term in enumerate(st.session_state.notes["key_terms"]):
