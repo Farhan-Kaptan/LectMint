@@ -63,3 +63,7 @@ LectMint is a Python and Generative AI web app that converts YouTube lectures in
 ## Acknowledgments
 
 Built as the final certification project for the **Python & Generative AI** course by **Ganitank**. Thanks to **Sanket Sir** and the Ganitank team for the guidance and foundation behind this project.
+
+---
+
+Built by [Farhan Kaptan](https://www.linkedin.com/in/farhankaptan)
