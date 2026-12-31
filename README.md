@@ -10,7 +10,7 @@ Turn any YouTube lecture into structured study notes, 3D flashcards, and AI-grad
 
 ## About
 
-LectMint is a Python and Generative AI web app that converts YouTube lectures into structured, active-recall study kits using the Google Gemini API. I built it as my final certification capstone project for the Python & Generative AI course by Ganitank, which I joined before starting my first year of Computer Engineering. Originally scoped as *LectureLab*, I built the core backend from scratch and rebranded it into LectMint.
+LectMint is a Python and Generative AI web app that converts YouTube lectures into structured, active-recall study kits using the Google Gemini API. I built it as my final certification capstone project for the Python & Generative AI course by Ganitank, which I joined before starting my first year of Computer Engineering. 
 
 ## Features
 
