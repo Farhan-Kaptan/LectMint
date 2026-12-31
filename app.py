@@ -192,7 +192,12 @@ def show_usage_tab():
 
 
 # ===================================================== Main =================================================
-st.set_page_config(page_title = "LectureLab", page_icon = "🎓", layout = "wide")  # Setting Page Configuration
+st.set_page_config(
+    page_title="LectMint | AI Study Workspace",
+    page_icon="assets/logo.png",
+    layout="wide",
+    initial_sidebar_state="expanded"
+) # Setting Page Configuration
 ui.load_styles()
 
 init_state()
