@@ -52,7 +52,7 @@ def show_input_screen(client, level, language):
                 st.stop()
 
             st.session_state.link = "https://www.youtube.com/watch?v=" + vid_id
-            with st.spinner("Watching the Video..."):
+            with st.spinner("Analyzing lecture... keep sidebar settings unchanged until done."):
                 try:
                     st.session_state.notes = gemini_client.extract_notes(
                         client,
@@ -71,7 +71,7 @@ def show_input_screen(client, level, language):
 def show_flashcard_tab(client, count, language):
     if not st.session_state.cards:
         if st.button("Generate Flashcards", width="stretch", type="primary"):
-            with st.spinner("Generating flashcards..."):
+            with st.spinner("Generating flashcards... please wait before clicking other controls."):
                 try:
                     st.session_state.cards = gemini_client.make_flashcards(
                         client, 
@@ -106,7 +106,7 @@ def show_flashcard_tab(client, count, language):
 def show_quiz_tab(client, count, language):
     if not st.session_state.quiz:
         if st.button("Generate Quiz", width= "stretch", type="primary"):
-            with st.spinner("Generating Quiz..."):
+            with st.spinner("Generating Quiz... please wait before clicking other controls."):
                 try:
                     questions = gemini_client.make_quiz(
                         client,
