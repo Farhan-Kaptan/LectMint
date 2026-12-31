@@ -1,8 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 /* Hide local Deploy button, Cloud Fork/GitHub icons, and three-dot menu */
 [data-testid="stAppDeployButton"],
 [data-testid="stToolbarActions"],
 [data-testid="stMainMenu"],
+
 #MainMenu {
     display: none !important;
 }
@@ -243,7 +245,7 @@ footer {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.85rem;
-    margin-top: 1.5rem;
+    margin-top: 0.5rem;
     animation: fadeSlideUp 1s ease-out both;
 }
 .ll-feature-card {
@@ -260,8 +262,28 @@ footer {
     transform: translateY(-2px);
 }
 .ll-feature-icon {
-    font-size: 1.2rem;
-    margin-bottom: 0.4rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+.ll-icon-indigo {
+    color: #818CF8;
+    background: rgba(99, 102, 241, 0.14);
+    border: 1px solid rgba(129, 140, 248, 0.28);
+}
+.ll-icon-cyan {
+    color: #38BDF8;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+}
+.ll-icon-purple {
+    color: #C084FC;
+    background: rgba(192, 132, 252, 0.14);
+    border: 1px solid rgba(192, 132, 252, 0.28);
 }
 .ll-feature-title {
     font-size: 0.9rem;

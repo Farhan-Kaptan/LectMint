@@ -36,31 +36,36 @@ def show_input_screen(client, level, language):
             placeholder="https://www.youtube.com/watch?v=..."
         )
         submitted = st.form_submit_button("Build Study Kit", type="primary", width="stretch")
+
+    status = st.container()
+
     ui.render_landing_features()
-    if submitted:
-        if client is None:
-            st.error("API key missing. Add GEMINI_API_KEY to your .env file.")
-            st.stop()
 
-        vid_id = helpers.youtube_id(url)
-        if vid_id is None:
-            st.error("That doesn't look like a YouTube video link.")
-            st.stop()
+    with status:
+        if submitted:
+            if client is None:
+                st.error("API key missing. Add GEMINI_API_KEY to your .env file.")
+                st.stop()
 
-        st.session_state.link = "https://www.youtube.com/watch?v=" + vid_id
-        with st.spinner("Watching the Video..."):
-            try:
-                st.session_state.notes = gemini_client.extract_notes(
-                    client,
-                    st.session_state.link,
-                    level,
-                    language,
-                    st.session_state.log
-                 )
-                st.rerun()
-            except Exception as e:
-                st.error(helpers.friendly_error(e))
-                st.session_state.link = None
+            vid_id = helpers.youtube_id(url)
+            if vid_id is None:
+                st.error("That doesn't look like a YouTube video link.")
+                st.stop()
+
+            st.session_state.link = "https://www.youtube.com/watch?v=" + vid_id
+            with st.spinner("Watching the Video..."):
+                try:
+                    st.session_state.notes = gemini_client.extract_notes(
+                        client,
+                        st.session_state.link,
+                        level,
+                        language,
+                        st.session_state.log
+                     )
+                    st.rerun()
+                except Exception as e:
+                    st.error(helpers.friendly_error(e))
+                    st.session_state.link = None
         
 
 # -------------------------------------- show_flashcard_tab() ------------------------------------
